@@ -5,7 +5,7 @@ FM-1 follows the tempo and the beat of a Link peer on the same Wi-Fi network. It
 your own risk.
 
 - **Firmware:** the latest release, https://github.com/TomhNZ/hortator-link-installer/releases/latest. Each release
-  holds the firmware file (`.fwsc`) and a zip of the source it was built from.
+  holds the firmware file (`.fwsc`) and links the source it was built from.
 - **Source:** the [source](source/) folder of this repo, the source of the current build. `source/BUILD.txt` names it.
 - **Installer page:** https://tomhnz.github.io/hortator-link-installer/
 
