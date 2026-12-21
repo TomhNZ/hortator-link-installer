@@ -1,8 +1,8 @@
 # hortator-link
 
 hortator-link is Hortator firmware for the M-VAVE FM-1 with Ableton Link over Wi-Fi in place of every other sync. The
-FM-1 follows the tempo and the beat of a Link session, for example a Denon SC Live 4, Ableton Live or a Link app on a
-phone. It is a test build. Installing it is at your own risk.
+FM-1 follows the tempo and the beat of a Link peer on the same Wi-Fi network. It is a test build. Installing it is at
+your own risk.
 
 - **Firmware:** the latest release, https://github.com/TomhNZ/hortator-link-installer/releases/latest. Each release
   holds the firmware file (`.fwsc`) and a zip of the source it was built from.
@@ -23,15 +23,15 @@ M-VAVE's updater M-UPGRADE.
 
 ## Set up Wi-Fi and Link, step by step
 
-The FM-1 and the Link device must be on the same Wi-Fi network. The steps below use an Android phone's hotspot and a
-Denon SC Live 4. Any 2.4 GHz WPA2 network works the same way.
+The FM-1 and the Link peer must be on the same Wi-Fi network. The steps below use an Android phone's hotspot. Any
+2.4 GHz WPA2 network works the same way.
 
 ### What you need
 
 - The FM-1 with hortator-link installed.
 - A Wi-Fi network on 2.4 GHz with WPA2. The FM-1's radio has no 5 GHz. Open networks and WPA3-only networks do not
   join.
-- A Link device on the same network: an SC Live 4, a computer with Ableton Live, or a phone app with Link.
+- A Link peer on the same network: any device or app with Ableton Link.
 
 ### 1. Make the network: the phone's hotspot
 
@@ -43,8 +43,8 @@ Denon SC Live 4. Any 2.4 GHz WPA2 network works the same way.
 5. Turn off "Turn off hotspot automatically", if the phone has it.
 6. Turn the hotspot on.
 
-Mobile data can stay off: Link works without internet. Without internet the SC Live 4 shows a Wi-Fi login error from
-time to time. Close it. Link keeps working.
+Mobile data can stay off: Link works without internet. Some Link peers warn when the network has no internet. Link
+keeps working.
 
 ### 2. Join the network on the FM-1
 
@@ -64,13 +64,10 @@ time to time. Close it. Link keeps working.
 The top bar shows three Wi-Fi bars once joined. The FM-1 remembers the network and that Wi-Fi is on. After a
 power-off it joins again by itself.
 
-### 3. Turn on Link on the SC Live 4
+### 3. Turn on Link on the Link peer
 
-1. Join the SC Live 4 to the same network: Settings, then Wi-Fi.
-2. Turn on Ableton Link: in Settings, under Services, set Sync to On.
-3. The Link icon in the SC Live 4's top bar shows the session.
-
-On a computer or in a phone app, turn on Link in its settings.
+1. Join the Link peer to the same network.
+2. Turn on Ableton Link in its settings.
 
 ### 4. Check that the FM-1 follows
 
@@ -84,22 +81,22 @@ While the FM-1 follows Link, its BPM knob shows CLK LINK and cannot be turned.
 
 ### 5. Play
 
-1. Start a track on the SC Live 4.
+1. Start the Link peer playing.
 2. Press PLAY on the FM-1. It starts on the next bar of the session.
-3. Tempo changes on the SC Live 4 follow at once. The PLAY LED flashes on the session's beats.
+3. Tempo changes on the Link peer follow at once. The PLAY LED flashes on the session's beats.
 
-- **Stop stays on the FM-1.** The SC Live 4 sends no start or stop over Link, so its PAUSE does not stop the FM-1.
+- **Start and stop stay on the FM-1.** It follows the tempo and the beat only. Stopping the Link peer does not stop the
+  FM-1.
 - **Link lost:** when the last peer leaves, the FM-1 goes on at once on its own clock, at the session's last tempo.
 
 ### 6. Line up the beat: OFS
 
-The FM-1 may sound a little early or late against the SC Live 4's output, for example through its AUX input.
+The FM-1 may sound a little early or late against the Link peer's audio, for example when one runs through a mixer.
 
 1. Tap GLO and turn SELECT to GLOBAL 3/7.
 2. Turn KNOB 3, OFS, between -50 and +50 ms. A negative value plays the FM-1 earlier.
-3. With the FM-1 into the SC Live 4's AUX input, about -11 ms lined up in the first test.
 
-The SC Live 4 also has an Ableton Link Offset slider, under its Sync setting, from -200 to +200 ms.
+Many Link peers have a Link offset setting of their own.
 
 ### If it does not connect
 
@@ -136,5 +133,5 @@ protocol is by Ableton AG. Full credits: MENU, ABOUT on the FM-1, and `LICENSING
 The installer page is `index_pkg.html` from Hortator, with its scripts inlined and a file picker added. The page's
 source is the page itself.
 
-hortator-link is independent firmware. It is not affiliated with or supported by M-VAVE, Denon DJ, Ableton,
+hortator-link is independent firmware. It is not affiliated with or supported by M-VAVE, Ableton,
 DEADACTIVE or Hügelton Instruments. M-VAVE and FM-1 are trademarks of their owners.
