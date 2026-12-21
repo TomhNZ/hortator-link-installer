@@ -4,8 +4,9 @@ hortator-link is Hortator firmware for the M-VAVE FM-1 with Ableton Link over Wi
 FM-1 follows the tempo and the beat of a Link session, for example a Denon SC Live 4, Ableton Live or a Link app on a
 phone. It is a test build. Installing it is at your own risk.
 
-- **Firmware and source:** the latest release, https://github.com/TomhNZ/hortator-link-installer/releases/latest.
-  Each release holds the firmware file (`.fwsc`) and a zip of the source it was built from.
+- **Firmware:** the latest release, https://github.com/TomhNZ/hortator-link-installer/releases/latest. Each release
+  holds the firmware file (`.fwsc`) and a zip of the source it was built from.
+- **Source:** the [source](source/) folder of this repo, the source of the current build. `source/BUILD.txt` names it.
 - **Installer page:** https://tomhnz.github.io/hortator-link-installer/
 
 ## Install the firmware
@@ -123,8 +124,9 @@ The SC Live 4 also has an Ableton Link Offset slider, under its Sync setting, fr
 
 ## Source and licence
 
-The firmware is GPL-3.0-only, see LICENSE. Each release has the complete source of its firmware as a zip. Building it
-needs the JieLi AC79 toolchain and SDK, as Hortator's README describes.
+The firmware is GPL-3.0-only, see LICENSE. The [source](source/) folder holds the complete source of the current
+build, and each release has the source of its firmware as a zip. Building it needs the JieLi AC79 toolchain and SDK:
+see `source/BUILDING.md`.
 
 hortator-link is built on [Hortator](https://github.com/DeadActive/hortator) by DEADACTIVE, which is built on
 [Felucca](https://github.com/hugelton/felucca) by Leo Kuroshita, Hügelton Instruments. The Wi-Fi and Link code comes

@@ -1,0 +1,161 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only
+     Drum machine fork: 2026 DEADACTIVE
+     The Hortator editor: a Hortator FM-1 over USB MIDI (web/EDITOR_PROTOCOL.md, Hortator editor protocol 1). Its
+     protocol shape, request queue and port handling follow upstream Felucca's editor (hugelton/Felucca 5d9694d,
+     GPL-3.0-only, Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments); this page replaces it.
+     Sources: editor/*.mjs (app.mjs is the shell; one module per tab). ?mock runs it against a simulated FM-1. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hortator Editor</title>
+<meta name="description" content="Edit a Hortator FM-1 from the browser over USB MIDI: live sound, presets, projects, patterns and samples.">
+<style>
+  /* The landing page's screen palette and typeface (web/sim/sim.css): five greys of one colour, white as accent. */
+  @font-face { font-family: "Hortator Terminus"; src: url("../../terminus.woff") format("woff"), url("../build/sim/terminus.woff") format("woff");
+    font-display: swap; }
+  :root {
+    --k: #000000; --c1: #282828; --c2: #505050; --c3: #828282; --c4: #bababa; --c5: #e2e2e2; --w: #ffffff;
+    --mono: "Hortator Terminus", ui-monospace, monospace;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; }
+  body { background: var(--k); color: var(--c5); font: 16px/24px var(--mono); -webkit-font-smoothing: none; min-height: 100vh;
+    display: flex; flex-direction: column; }
+  ::selection { background: var(--w); color: var(--k); }
+  a { color: var(--w); }
+  button, select { font: inherit; }
+  .silk { letter-spacing: 0.25em; color: var(--w); text-decoration: none; }
+  .wrap { width: min(100% - 32px, 1200px); margin: 0 auto; }
+  .top { display: flex; justify-content: space-between; align-items: center; padding: 16px 0; }
+  .top nav { display: flex; gap: 16px; }
+  .top nav a { text-decoration: none; padding: 0 8px; border: 2px solid var(--w); }
+  .top nav a:hover { background: var(--w); color: var(--k); }
+  main { flex: 1; }
+  h1 { font: 48px/48px var(--mono); margin: 48px 0 16px; color: var(--w); text-transform: uppercase; max-width: 22ch; }
+  .lead { color: var(--c4); max-width: 60ch; margin: 0 0 32px; }
+  .fine { color: var(--c3); max-width: 70ch; }
+  .cta { display: inline-block; text-decoration: none; padding: 8px 20px; border: 2px solid var(--w); background: var(--w);
+    color: var(--k); cursor: pointer; }
+  .cta:hover { background: var(--k); color: var(--w); }
+  .cta.ghost { background: transparent; color: var(--w); }
+  .cta.ghost:hover { background: var(--w); color: var(--k); }
+  .cta:disabled { opacity: .5; cursor: wait; }
+  .cta:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px dashed var(--w); outline-offset: 2px; }
+  #mode { color: var(--c3); margin-left: 16px; }
+  #msg { margin: 24px 0; padding: 16px; border: 2px solid var(--c2); max-width: 70ch; }
+  #msg p { margin: 0 0 12px; color: var(--w); }
+  #msg p:last-child { margin: 0; }
+  #taken { margin: 24px 0; padding: 16px; border: 2px solid var(--w); max-width: 70ch; }
+  #taken p { margin: 0 0 12px; color: var(--w); }
+
+  /* the header bar */
+  .hb { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding: 8px 0; border-bottom: 2px solid var(--c1);
+    position: sticky; top: 0; background: var(--k); z-index: 3; }
+  .hb-fw { color: var(--c3); }
+  .hb-play { padding: 0 8px; border: 2px solid var(--c2); color: var(--c4); }
+  .hb-play.on { background: var(--w); border-color: var(--w); color: var(--k); }
+  .hb-slots { display: flex; gap: 4px; }
+  .hb-slots .sl { min-width: 32px; text-align: center; border: 2px solid var(--c1); color: var(--c4); }
+  .hb-slots .sl.empty { color: var(--c2); }
+  .hb-slots .sl.on { border-color: var(--w); color: var(--w); }
+  .hb-slots .sl.q { border-style: dashed; }
+  .hb-var { color: var(--c4); }
+  .hb-status { color: var(--c3); }
+  .hb-status.alert { background: var(--w); color: var(--k); padding: 0 8px; }
+  .hb-re { background: var(--k); color: var(--w); border: 2px solid var(--w); cursor: pointer; padding: 0 8px; }
+  .hb-re:hover { background: var(--w); color: var(--k); }
+  .hb-tracks { display: flex; gap: 4px; margin-left: auto; }
+  .trk { width: 32px; height: 32px; border: 2px solid var(--c2); background: var(--k); color: var(--c4); cursor: pointer; padding: 0; }
+  .trk:hover { border-color: var(--w); color: var(--w); }
+  .trk.on { background: var(--w); border-color: var(--w); color: var(--k); }
+  .trk:disabled { opacity: .4; cursor: default; }
+
+  /* tabs */
+  #tabs { display: flex; gap: 0; margin: 16px 0; border-bottom: 2px solid var(--c1); overflow-x: auto; }
+  #tabs button { background: none; border: 0; color: var(--c3); padding: 8px 16px; cursor: pointer; text-transform: uppercase;
+    letter-spacing: .1em; }
+  #tabs button:hover { color: var(--w); }
+  #tabs button[aria-selected="true"] { background: var(--w); color: var(--k); }
+  .placeholder { color: var(--c3); }
+
+  /* the Sound tab */
+  .snd-head { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  .snd-head h2 { font: 32px/32px var(--mono); margin: 0; color: var(--w); text-transform: uppercase; }
+  .snd-sub { color: var(--c4); }
+  .snd-load { color: var(--c3); }
+  .snd-sec { font: 16px/24px var(--mono); color: var(--c3); margin: 32px 0 8px; text-transform: uppercase; letter-spacing: .1em; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+  .page { border: 2px solid var(--c1); }
+  .page h4 { margin: 0; padding: 0 8px; background: var(--c1); color: var(--c5); font: inherit; letter-spacing: .1em; }
+  .knobs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 8px; }
+  .knob { display: flex; flex-direction: column; min-width: 0; }
+  .knob .lbl { color: var(--c3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .knob output { white-space: nowrap; overflow: hidden; }
+  .knob output b { font-weight: normal; color: var(--w); }
+  .knob output small { font-size: inherit; color: var(--c2); margin-left: 4px; }
+  .knob.flash output b { animation: touch .4s steps(2); }
+  @keyframes touch { from { background: var(--w); color: var(--k); } }
+  .knob.ro output b { color: var(--c4); }
+  .knob input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 16px; margin: 4px 0 0; background: none;
+    cursor: pointer; }
+  .knob input[type=range]::-webkit-slider-runnable-track { height: 4px; background: var(--c2); }
+  .knob input[type=range]::-moz-range-track { height: 4px; background: var(--c2); }
+  .knob input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 8px; height: 16px; margin-top: -6px; background: var(--w); border: 0; border-radius: 0; }
+  .knob input[type=range]::-moz-range-thumb { width: 8px; height: 16px; background: var(--w); border: 0; border-radius: 0; }
+  .knob select { width: 100%; margin-top: 4px; background: var(--k); color: var(--c5); border: 2px solid var(--c2); border-radius: 0; padding: 0 2px; }
+
+  #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--w); color: var(--k);
+    padding: 8px 16px; max-width: min(90vw, 60ch); z-index: 5; }
+  #mockbar { position: fixed; right: 16px; bottom: 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    padding: 8px; border: 2px dashed var(--c2); background: var(--k); z-index: 4; max-width: calc(100vw - 32px); }
+  #mockbar span { color: var(--c3); }
+  #mockbar button { background: var(--k); color: var(--c5); border: 2px solid var(--c2); cursor: pointer; }
+  #mockbar button:hover { border-color: var(--w); color: var(--w); }
+  .foot { color: var(--c3); padding: 64px 0 24px; }
+  .foot p { margin: 0 0 8px; max-width: 90ch; }
+  @media (max-width: 760px) {
+    h1 { font-size: 32px; line-height: 32px; }
+    .hb-tracks { margin-left: 0; }
+    #mockbar { position: static; margin: 16px; }
+  }
+</style>
+</head>
+<body>
+<header class="top wrap">
+  <a class="silk" href="../../">HORTATOR</a>
+  <nav><a href="../../">Home</a><a href="../installer/">Install</a></nav>
+</header>
+<main class="wrap">
+  <section id="start">
+    <h1>Edit your FM-1 from the browser.</h1>
+    <p class="lead">Live sound on every page, presets, projects, patterns and your own samples, over USB MIDI. For a Hortator FM-1 with
+      firmware 1.0.0 or later.</p>
+    <button type="button" id="connect" class="cta">Connect</button><span id="mode"></span>
+    <div id="msg" role="status" hidden></div>
+    <div id="taken" role="status" hidden><p></p><button type="button" id="usehere" class="cta ghost">Use here</button></div>
+    <p class="fine">Chrome, Edge or Opera (desktop or Android); Firefox asks for a site permission first; Safari has no
+      Web MIDI. The browser asks for MIDI with SysEx. Nothing is sent before you click Connect, and only to ports named
+      "Hortator": an FM-1 running Felucca or the stock firmware, and other MIDI gear, get nothing.</p>
+  </section>
+  <section id="app" hidden>
+    <div id="hb" class="hb"></div>
+    <nav id="tabs" role="tablist" aria-label="Editor"></nav>
+    <div id="panels"></div>
+  </section>
+</main>
+<div id="mockbar" hidden><span>Mock FM-1:</span>
+  <button type="button" data-a="knob">Turn a knob</button><button type="button" data-a="bpm">Turn BPM</button>
+  <button type="button" data-a="track">Next track</button><button type="button" data-a="play">Play / stop</button>
+  <button type="button" data-a="update">Update traffic</button></div>
+<div id="toast" role="status" hidden></div>
+<footer class="foot wrap">
+  <p>Hortator, drum-machine firmware for the M-VAVE FM-1 by DEADACTIVE. GPL-3.0.</p>
+  <p>The editor's protocol shape follows Felucca's editor by Leo Kuroshita (Hügelton Instruments), GPL-3.0.</p>
+</footer>
+<script type="module" src="editor/app.mjs"></script>
+</body>
+</html>
