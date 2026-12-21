@@ -1,19 +1,138 @@
-# hortator-link installer
+# hortator-link
 
-The web installer for hortator-link: Hortator firmware for the M-VAVE FM-1, with Ableton Link over Wi-Fi in place of
-every other sync. The page installs a firmware file (`.fwsc`) over USB MIDI. It holds no firmware itself.
+hortator-link is Hortator firmware for the M-VAVE FM-1 with Ableton Link over Wi-Fi in place of every other sync. The
+FM-1 follows the tempo and the beat of a Link session, for example a Denon SC Live 4, Ableton Live or a Link app on a
+phone. It is a test build. Installing it is at your own risk.
 
-Open the page: https://tomhnz.github.io/hortator-link-installer/
+- **Firmware and source:** the latest release, https://github.com/TomhNZ/hortator-link-installer/releases/latest.
+  Each release holds the firmware file (`.fwsc`) and a zip of the source it was built from.
+- **Installer page:** https://tomhnz.github.io/hortator-link-installer/
 
-1. Open the page in Chrome on an Android phone, or in Chrome or Edge on a computer. iPhone browsers cannot reach USB
-   MIDI.
-2. Connect the FM-1 with a USB data cable. On a phone, use USB-C to USB-C or an OTG adapter. The phone powers the FM-1.
-3. Choose the firmware file, then press Install. Keep the page open until it says Done.
+## Install the firmware
 
-Installing custom firmware is at your own risk. Recovery: Hortator's
+1. Download the `.fwsc` file from the latest release onto the phone or computer.
+2. Open the installer page in Chrome on an Android phone, or in Chrome or Edge on a computer. iPhone browsers cannot
+   reach USB MIDI.
+3. Connect the FM-1 with a USB data cable. On a phone, use USB-C to USB-C or an OTG adapter. The phone powers the FM-1.
+4. Choose the firmware file, then press Install. Keep the page open until it says Done.
+
+Projects saved by Hortator 1.0.1 open in hortator-link. Recovery: Hortator's
 [recovery guide](https://github.com/DeadActive/hortator/blob/main/docs/RECOVERY.md). Back to the official firmware:
 M-VAVE's updater M-UPGRADE.
 
-The page is `index_pkg.html` from [Hortator](https://github.com/DeadActive/hortator) by DEADACTIVE, built on
-[Felucca](https://github.com/hugelton/felucca) by Leo Kuroshita (Hügelton Instruments), with its scripts inlined and
-a file picker added. GPL-3.0-only, see LICENSE. The page's source is the page itself.
+## Set up Wi-Fi and Link, step by step
+
+The FM-1 and the Link device must be on the same Wi-Fi network. The steps below use an Android phone's hotspot and a
+Denon SC Live 4. Any 2.4 GHz WPA2 network works the same way.
+
+### What you need
+
+- The FM-1 with hortator-link installed.
+- A Wi-Fi network on 2.4 GHz with WPA2. The FM-1's radio has no 5 GHz. Open networks and WPA3-only networks do not
+  join.
+- A Link device on the same network: an SC Live 4, a computer with Ableton Live, or a phone app with Link.
+
+### 1. Make the network: the phone's hotspot
+
+1. On the Android phone, open Settings, then Network & internet, then Hotspot & tethering, then Wi-Fi hotspot. The
+   names differ a little between phones.
+2. Set the security to WPA2-Personal. WPA2/WPA3 also works. WPA3 only does not.
+3. Set the band to 2.4 GHz. On some phones this is called "Extend compatibility".
+4. Set a password of 8 characters or more. Letters and digits are quickest to type on the FM-1.
+5. Turn off "Turn off hotspot automatically", if the phone has it.
+6. Turn the hotspot on.
+
+Mobile data can stay off: Link works without internet. Without internet the SC Live 4 shows a Wi-Fi login error from
+time to time. Close it. Link keeps working.
+
+### 2. Join the network on the FM-1
+
+1. Hold HOME for the menu. Turn SELECT to NETWORK and press OCT+.
+2. On the WI-FI row, press OCT+ to turn Wi-Fi ON. The status line shows STARTING THE RADIO, then SCANNING.
+3. Turn SELECT to the hotspot's name and press OCT+. The PASSWORD screen opens.
+4. Type the password:
+   - Each white key types a group of letters, as on an old phone. Tap the same key again for the next letter of the
+     group.
+   - D# switches between UPPER, LOWER, 123 and #+=.
+   - KNOB 1 moves the cursor. KNOB 2 steps through every character at the cursor.
+   - F# and A# move left and right. G# types a space. C# deletes.
+   - Lower case shows as small capitals.
+5. Press OCT+ to join. The status line shows JOINING, GETTING AN ADDRESS, then JOINED with the FM-1's address.
+6. Press OCT- to leave the page.
+
+The top bar shows three Wi-Fi bars once joined. The FM-1 remembers the network and that Wi-Fi is on. After a
+power-off it joins again by itself.
+
+### 3. Turn on Link on the SC Live 4
+
+1. Join the SC Live 4 to the same network: Settings, then Wi-Fi.
+2. Turn on Ableton Link: in Settings, under Services, set Sync to On.
+3. The Link icon in the SC Live 4's top bar shows the session.
+
+On a computer or in a phone app, turn on Link in its settings.
+
+### 4. Check that the FM-1 follows
+
+1. Tap GLO and turn SELECT to GLOBAL 1/7. The page path at the bottom shows the page. KNOB 3 is CLK. It must read
+   LINK, which is the default.
+2. Look at the top bar. After the tempo there is a ring. It fills once the FM-1 finds a Link peer, and the number after
+   it counts the peers. The tempo is the session's, to 0.1 BPM.
+3. The NETWORK page shows LINK 1 PEER, or more, in its status line.
+
+While the FM-1 follows Link, its BPM knob shows CLK LINK and cannot be turned.
+
+### 5. Play
+
+1. Start a track on the SC Live 4.
+2. Press PLAY on the FM-1. It starts on the next bar of the session.
+3. Tempo changes on the SC Live 4 follow at once. The PLAY LED flashes on the session's beats.
+
+- **Stop stays on the FM-1.** The SC Live 4 sends no start or stop over Link, so its PAUSE does not stop the FM-1.
+- **Link lost:** when the last peer leaves, the FM-1 goes on at once on its own clock, at the session's last tempo.
+
+### 6. Line up the beat: OFS
+
+The FM-1 may sound a little early or late against the SC Live 4's output, for example through its AUX input.
+
+1. Tap GLO and turn SELECT to GLOBAL 3/7.
+2. Turn KNOB 3, OFS, between -50 and +50 ms. A negative value plays the FM-1 earlier.
+3. With the FM-1 into the SC Live 4's AUX input, about -11 ms lined up in the first test.
+
+The SC Live 4 also has an Ableton Link Offset slider, under its Sync setting, from -200 to +200 ms.
+
+### If it does not connect
+
+| The FM-1 shows | What to do |
+| --- | --- |
+| OFF: A RADIO START FAILED | Turn WI-FI off and on again on the NETWORK page. |
+| WPA2 NETWORKS ONLY, or OPEN NETWORKS: NOT SUPPORTED | Set the hotspot's security to WPA2-Personal. |
+| The hotspot is not in the list | Set the hotspot's band to 2.4 GHz. Hidden networks are not listed. |
+| WRONG PASSWORD? | Join again and check the password. If the network shows SAVED, forget it with REC first. |
+| NO ANSWER or NETWORK LOST | Bring the FM-1 closer to the phone. Check that the hotspot is still on. |
+| LINK NO PEERS | Turn on Link on the other device. Check that both are on the same network. |
+| The ring stays empty | Check that CLK is LINK on GLOBAL 1/7. |
+
+## What else changed from Hortator 1.0.1
+
+- **Removed:** Bluetooth, the TRS MIDI jack, MIDI notes and CCs in, MIDI out and clock out, note routing, MIDI LEARN,
+  10-channel USB audio and the STUT effect. The FM-1's radio runs Wi-Fi instead of Bluetooth.
+- **Kept:** MIDI clock in over USB, as CLK USB. USB audio with 2 channels.
+- **Added:** LINE +6DB, KNOB 2 on the SYSTEM page, GLOBAL 2/7. Ghost steps: hold OCT- and tap a step. One REC mode
+  on every page.
+- **Screen:** the knob cells sit at the bottom, in the ACID colours.
+
+## Source and licence
+
+The firmware is GPL-3.0-only, see LICENSE. Each release has the complete source of its firmware as a zip. Building it
+needs the JieLi AC79 toolchain and SDK, as Hortator's README describes.
+
+hortator-link is built on [Hortator](https://github.com/DeadActive/hortator) by DEADACTIVE, which is built on
+[Felucca](https://github.com/hugelton/felucca) by Leo Kuroshita, Hügelton Instruments. The Wi-Fi and Link code comes
+from [fm1-base](https://github.com/charlesvestal/fm1-base): Henri David, with parts by Optimist. The Ableton Link
+protocol is by Ableton AG. Full credits: MENU, ABOUT on the FM-1, and `LICENSING.md` in the source.
+
+The installer page is `index_pkg.html` from Hortator, with its scripts inlined and a file picker added. The page's
+source is the page itself.
+
+hortator-link is independent firmware. It is not affiliated with or supported by M-VAVE, Denon DJ, Ableton,
+DEADACTIVE or Hügelton Instruments. M-VAVE and FM-1 are trademarks of their owners.
