@@ -8,6 +8,7 @@ your own risk.
   holds the firmware file (`.fwsc`) and links the source it was built from.
 - **Source:** the [source](source/) folder of this repo, the source of the current build. `source/BUILD.txt` names it.
 - **Installer page:** https://tomhnz.github.io/hortator-link-installer/
+- **Editor page:** https://tomhnz.github.io/hortator-link-installer/editor/
 
 ## Install the firmware
 
@@ -20,6 +21,21 @@ your own risk.
 Projects saved by Hortator 1.0.1 open in hortator-link. Recovery: Hortator's
 [recovery guide](https://github.com/DeadActive/hortator/blob/main/docs/RECOVERY.md). Back to the official firmware:
 M-VAVE's updater M-UPGRADE.
+
+## Load samples and edit in the browser
+
+The editor page loads your own samples into the FM-1 and edits its sounds, presets, projects and patterns over USB.
+
+1. Stop playback on the FM-1. Connect it with a USB data cable.
+2. Open the editor page in Chrome on an Android phone, or in Chrome or Edge on a computer. iPhone browsers cannot reach
+   USB MIDI.
+3. Press Connect. Allow MIDI when the browser asks.
+4. To load a sample, open Samples and press "Load a sound file". Pick the file, choose the set USR1, USR2 or USR3, then
+   press Add.
+5. On the FM-1, set the track's MODEL to SAMPL. SET picks the set and SLOT the sample.
+
+Projects and Patterns show only with a firmware that has the TUNE pages. Build 82e16aa shows Sound, Presets and Samples.
+Samples stay on the FM-1 through a firmware update.
 
 ## Set up Wi-Fi and Link, step by step
 
@@ -131,7 +147,8 @@ from [fm1-base](https://github.com/charlesvestal/fm1-base): Henri David, with pa
 protocol is by Ableton AG. Full credits: MENU, ABOUT on the FM-1, and `LICENSING.md` in the source.
 
 The installer page is `index_pkg.html` from Hortator, with its scripts inlined and a file picker added. The page's
-source is the page itself.
+source is the page itself. The editor page is Hortator's editor, adapted to hortator-link. Its scripts are inside the
+page as readable source.
 
 hortator-link is independent firmware. It is not affiliated with or supported by M-VAVE, Ableton,
 DEADACTIVE or Hügelton Instruments. M-VAVE and FM-1 are trademarks of their owners.
